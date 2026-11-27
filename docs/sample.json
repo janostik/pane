@@ -1,0 +1,44 @@
+{
+  "name": "pane",
+  "version": "1.0.0",
+  "description": "An extremely minimal, fast JSON viewer for macOS",
+  "private": false,
+  "stars": 1284,
+  "ratio": 0.9731,
+  "license": null,
+  "keywords": ["json", "viewer", "macos", "quick look"],
+  "repository": { "type": "git", "url": "https://github.com/janostik/pane.git" },
+  "users": [
+    {
+      "id": 1,
+      "name": "Ada Lovelace",
+      "email": "ada@example.com",
+      "roles": ["admin", "editor"],
+      "address": { "city": "London", "country": "UK", "geo": { "lat": 51.5072, "lng": -0.1276 } },
+      "active": true
+    },
+    {
+      "id": 2,
+      "name": "Alan Turing",
+      "email": "alan@example.com",
+      "roles": ["editor"],
+      "address": { "city": "Manchester", "country": "UK", "geo": { "lat": 53.4808, "lng": -2.2426 } },
+      "active": false
+    },
+    {
+      "id": 3,
+      "name": "Grace Hopper",
+      "email": "grace@example.com",
+      "roles": [],
+      "address": { "city": "Arlington", "country": "US", "geo": { "lat": 38.8816, "lng": -77.091 } },
+      "active": true
+    }
+  ],
+  "settings": {
+    "theme": "system",
+    "font": "JetBrains Mono",
+    "test": { "a": 1, "b": "testing", "c": [1, 2, 3] }
+  },
+  "log": "2026-10-21T09:14:03Z INFO request finished\n  method=GET path=/api/users status=200 duration=12ms",
+  "payload": "{\"event\":\"signup\",\"user\":{\"id\":42,\"plan\":\"pro\"}}"
+}

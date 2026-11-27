@@ -1,0 +1,16 @@
+{
+  "frame": 0.54,
+  "corner": 0.1,
+  "stroke": 0.044,
+  "mullion": 0.03,
+  "glassTop": "#F1F7FF",
+  "glassBottom": "#D6E6FD",
+  "glintOpacity": 0.9,
+  "glowBlur": 0.045,
+  "glowOpacity": 0.6,
+  "glowOffset": 0.025,
+  "colorTop": "#4493F8",
+  "colorBottom": "#0969DA",
+  "bgTop": "#FFFFFF",
+  "bgBottom": "#F0F5FC"
+}

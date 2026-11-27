@@ -1,0 +1,146 @@
+name: Pane
+options:
+  bundleIdPrefix: com.janostik
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+packages:
+  Markdown:
+    url: https://github.com/swiftlang/swift-markdown
+    exactVersion: 0.8.0
+
+settings:
+  base:
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    # Ad-hoc signing so the project builds without an Apple developer account.
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    GENERATE_INFOPLIST_FILE: NO
+
+targets:
+  Pane:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - Shared
+      - path: bin/pane
+        buildPhase: resources
+    dependencies:
+      - package: Markdown
+      - target: PaneQuickLook
+        embed: true
+    settings:
+      base:
+        PRODUCT_NAME: Pane
+        PRODUCT_BUNDLE_IDENTIFIER: com.janostik.pane
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Pane
+        NSPrincipalClass: NSApplication
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: MIT License
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Markdown Document
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Default
+            NSDocumentClass: $(PRODUCT_MODULE_NAME).MarkdownDocument
+            LSItemContentTypes:
+              - net.daringfireball.markdown
+          - CFBundleTypeName: JSON Document
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Default
+            NSDocumentClass: $(PRODUCT_MODULE_NAME).JSONDocument
+            LSItemContentTypes:
+              - public.json
+              - com.janostik.pane.json-lines
+          # Lets `pane any-file` and the Open panel read text saved under other extensions (sniffed
+          # as JSON or Markdown), without offering Pane for every file in Finder.
+          - CFBundleTypeName: Other Document
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: None
+            NSDocumentClass: $(PRODUCT_MODULE_NAME).MarkdownDocument
+            LSItemContentTypes:
+              - public.data
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: net.daringfireball.markdown
+            UTTypeDescription: Markdown Document
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - md
+                - markdown
+                - mdown
+                - mkd
+                - mkdn
+                - mdwn
+                - mdtxt
+                - mdtext
+              public.mime-type:
+                - text/markdown
+          - UTTypeIdentifier: com.janostik.pane.json-lines
+            UTTypeDescription: JSON Lines
+            UTTypeConformsTo:
+              - public.plain-text
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - jsonl
+                - ndjson
+              public.mime-type:
+                - application/jsonl
+                - application/x-ndjson
+
+  PaneQuickLook:
+    type: app-extension
+    platform: macOS
+    sources:
+      - QuickLook
+      - Shared
+    dependencies:
+      - package: Markdown
+    settings:
+      base:
+        PRODUCT_NAME: PaneQuickLook
+        PRODUCT_BUNDLE_IDENTIFIER: com.janostik.pane.quicklook
+        SKIP_INSTALL: YES
+    entitlements:
+      path: QuickLook/QuickLook.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-only: true
+        # Remote images, and WebKit's content process for Mermaid diagrams.
+        com.apple.security.network.client: true
+        # Read the app's theme / font preferences without needing an app group.
+        com.apple.security.temporary-exception.shared-preference.read-only:
+          - com.janostik.pane
+    info:
+      path: QuickLook/Info.plist
+      properties:
+        CFBundleDisplayName: Pane Quick Look
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.preview
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewViewController
+          NSExtensionAttributes:
+            QLIsDataBasedPreview: false
+            QLSupportsSearchableItems: false
+            QLSupportedContentTypes:
+              - net.daringfireball.markdown
+              - public.json
+              - com.janostik.pane.json-lines

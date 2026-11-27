@@ -1,0 +1,25 @@
+#!/bin/sh
+# Opens files in Pane — or whatever is piped in, as JSON or Markdown (Pane sniffs which):
+#   pane README.md data.json     curl -s https://api.github.com/users/octocat | pane
+#   pbpaste | pane               gh pr view 42 | pane
+set -e
+
+if [ $# -gt 0 ]; then
+    exec open -b com.janostik.pane "$@"
+fi
+
+if [ -t 0 ]; then
+    echo "usage: pane [file ...]   or   <command> | pane" >&2
+    exit 64
+fi
+
+# Pane deletes these when their window closes.
+base="${TMPDIR:-/tmp}"
+dir=$(mktemp -d "${base%/}/pane/XXXXXX" 2>/dev/null || { mkdir -p "${base%/}/pane" && mktemp -d "${base%/}/pane/XXXXXX"; })
+cat > "$dir/stdin"
+if [ ! -s "$dir/stdin" ]; then
+    rm -rf "$dir"
+    echo "pane: nothing on standard input" >&2
+    exit 66
+fi
+exec open -b com.janostik.pane "$dir/stdin"
